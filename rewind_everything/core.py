@@ -124,7 +124,22 @@ class Workspace:
             if not entries:
                 raise ValueError("No checkpoints")
             return entries[-1]
-        return self._load(identifier)
+        if IDENTIFIER.fullmatch(identifier):
+            return self._load(identifier)
+        from datetime import timedelta
+        relative = re.fullmatch(r"(\d+) (second|minute|hour|day)s? ago", identifier.strip())
+        if relative:
+            unit = relative[2] + "s"
+            cutoff = datetime.now(timezone.utc) - timedelta(**{unit: int(relative[1])})
+        else:
+            cutoff = datetime.fromisoformat(identifier.replace("Z", "+00:00"))
+            if cutoff.tzinfo is None:
+                raise ValueError("Use a timestamp with an explicit timezone")
+        matches = [m for m in self.timeline()
+                   if datetime.fromisoformat(m["time"]) <= cutoff]
+        if not matches:
+            raise ValueError("No checkpoint at or before that time")
+        return matches[-1]
 
     def preview(self, identifier: str, prune: bool = False) -> dict:
         target = self.get(identifier)
