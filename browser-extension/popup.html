@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rewind sessions</title>
+<style>body{font:14px system-ui;width:340px;padding:12px;background:#111827;color:#f9fafb}button,select{font:inherit;margin:5px 0;padding:8px;width:100%;box-sizing:border-box}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}p{color:#cbd5e1}</style>
+</head><body><h2>RewindEverything</h2><p>Save open HTTP(S) tabs locally. Restore opens a new window without closing existing tabs.</p>
+<button id="save">Checkpoint current window</button><select id="sessions" aria-label="Saved sessions"></select>
+<button id="preview">Preview session</button><button id="restore">Reopen in new window</button><button id="remove">Delete selected checkpoint</button>
+<pre id="status" role="status"></pre><script src="popup.js"></script></body></html>
