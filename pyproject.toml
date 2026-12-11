@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 rewind = "rewind_everything.cli:main"
+rewind-sqlite = "rewind_everything.sqlite_adapter:main"
 
 [tool.setuptools.packages.find]
 include = ["rewind_everything*"]
