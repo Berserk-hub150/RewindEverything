@@ -57,6 +57,12 @@ rewind-sqlite --database ./app.db restore latest
 rewind-sqlite --database ./app.db restore latest --apply
 ```
 
+## Desktop and browser
+
+Launch the optional desktop timeline with `rewind-gui` (requires Python Tk support). Select a workspace, create a checkpoint, preview a restore and explicitly confirm applying it.
+
+The [Chromium browser extension](browser-extension/) supports manual local tab-session checkpoints and reopening in a new window. Load it unpacked in Chrome or Edge. It has a separate timeline and does not restore page contents or cookies.
+
 ## Coverage
 
 | Module | Status |
@@ -66,9 +72,10 @@ rewind-sqlite --database ./app.db restore latest --apply
 | Git | Partial: working-tree file checkpoints, not history or index |
 | SQLite | Implemented: native backup and restore, idle DB required |
 | Adapter SDK | Python protocol |
-| Browser | Planned: native session export and import |
+| Browser | Experimental: local Chromium tab-session snapshots and reopening |
 | Docker | Planned: Compose and volume adapters |
-| Clipboard / desktop / settings | Planned |
+| Desktop | Experimental: Tk filesystem timeline |
+| Clipboard / system settings | Planned |
 | Games / cloud | Planned: provider-specific adapters |
 
 ## Architecture
