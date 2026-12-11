@@ -2,27 +2,96 @@
 
 **Git for everything. Ctrl+Z for your digital world.**
 
-An experimental, local-first toolkit for reversible digital state. Version 0.1 focuses on explicit filesystem checkpoints and reversible command execution. Universal rewind is a goal, not a guarantee.
+A local-first, open-source rewind engine for digital state. Capture checkpoints, inspect what changed, and restore an earlier state using a common adapter contract.
 
-## Quick start
+[![Tests](https://github.com/Berserk-hub150/RewindEverything/actions/workflows/ci.yml/badge.svg)](https://github.com/Berserk-hub150/RewindEverything/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Requires Python 3.10+.
+> Experimental v0.1. Universal rewind is the goal, not a guarantee. Never use this as your only backup.
+
+## Install
+
+Requires Python 3.10+. No third-party runtime dependencies.
 
 ```sh
+git clone https://github.com/Berserk-hub150/RewindEverything.git
+cd RewindEverything
 python -m pip install .
+```
+
+## Rewind a workspace
+
+```sh
 rewind --root ./workspace checkpoint --label before
 rewind --root ./workspace timeline
 rewind --root ./workspace restore latest
 rewind --root ./workspace restore latest --apply
 ```
 
-Preview is the default. Restoring overwrites tracked files only after explicit `--apply`; `--prune` additionally removes newly created tracked files. A safety checkpoint is taken before applying a restore. The tool does not silently run in the background, capture your screen, or upload data.
+Use a checkpoint ID, an ISO 8601 timestamp with timezone, or a relative cutoff such as "10 minutes ago". The selected checkpoint must already exist.
 
-## Scope
+```sh
+rewind --root ./workspace restore "10 minutes ago"
+rewind --root ./workspace restore CHECKPOINT_ID --apply --prune
+```
 
-- Files: content-addressed checkpoints, timeline, diff preview, restore.
-- Terminal and AI coding agents: checkpoint around a command in an explicitly selected workspace.
-- Adapter SDK: reusable checkpoint/preview/restore contract.
-- Browser, Git history, live databases, Docker, cloud, games and system settings: planned integrations, not implemented universal rewind. Closed applications' ordinary files can be checkpointed, but live databases and application-managed state need native adapters.
+Preview is the default. Apply overwrites or recreates captured files, and prune explicitly removes additional tracked files. A safety checkpoint is recorded before applying a restore; restore that ID to undo the restore itself.
 
-Do not use this prototype as your only backup. Checkpoints may contain secrets; use a private local store, never commit it, and select only directories you intend to capture. Filesystem metadata, symlinks and empty directories are not preserved. Commands can have irreversible effects outside the workspace.
+## Terminal and AI coding agents
+
+```sh
+rewind --root ./workspace run -- python script.py
+```
+
+This runs an explicitly supplied command with a checkpoint before and after. It does not sandbox commands or reverse network requests, payments, messages or changes outside the selected workspace. Git working-tree files can be captured without modifying commits or refs; .git is excluded.
+
+## Native SQLite
+
+Stop applications using the database before restoring. This adapter uses SQLite's own backup API and checks database integrity.
+
+```sh
+rewind-sqlite --database ./app.db checkpoint --label before
+rewind-sqlite --database ./app.db timeline
+rewind-sqlite --database ./app.db restore latest
+rewind-sqlite --database ./app.db restore latest --apply
+```
+
+## Coverage
+
+| Module | Status |
+| --- | --- |
+| Files | Implemented: content-addressed checkpoints, previews, restore |
+| Terminal / coding agents | Implemented: explicit command wrapper for workspace changes |
+| Git | Partial: working-tree file checkpoints, not history or index |
+| SQLite | Implemented: native backup and restore, idle DB required |
+| Adapter SDK | Python protocol |
+| Browser | Planned: native session export and import |
+| Docker | Planned: Compose and volume adapters |
+| Clipboard / desktop / settings | Planned |
+| Games / cloud | Planned: provider-specific adapters |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CLI --> Adapter
+    Adapter --> Files[Filesystem]
+    Adapter --> DB[SQLite]
+    Files --> Blobs[SHA-256 blobs]
+    Files --> Timeline[Checkpoint manifests]
+    DB --> Backups[SQLite backups]
+```
+
+Read [architecture and limitations](docs/architecture.md) before use.
+
+Checkpoints are stored locally outside the selected workspace by default. They may contain secrets and are not encrypted. This prototype excludes .git, .rewind and __pycache__, does not preserve filesystem metadata or empty directories, rejects symbolic links within the captured scope, and does not provide transactional multi-file restores. Use idle, trusted workspaces only.
+
+## Development
+
+```sh
+python -m pip install -e .
+python -m unittest discover -s tests -v
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.
