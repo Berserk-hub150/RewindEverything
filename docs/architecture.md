@@ -14,7 +14,7 @@ The prototype assumes a trusted local user, trusted checkpoint store and idle wo
 
 ## Roadmap
 
-- Native SQLite backup adapter with explicit restore preview.
+- Expand the native SQLite backup adapter with checksum verification, retention and recovery tooling.
 - Git refs and commits with safety refs (no forced remote history edits).
 - Browser session export/import.
 - Docker Compose state and volume backups.
