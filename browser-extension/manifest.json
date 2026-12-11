@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "RewindEverything — Browser Sessions",
+  "version": "0.1.0",
+  "description": "Manually save and reopen browser tab sessions locally.",
+  "permissions": [
+    "tabs",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
